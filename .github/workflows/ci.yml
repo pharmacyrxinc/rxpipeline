@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff pytest pytest-cov
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run tests
+        run: pytest tests/ -v --cov=. --cov-report=term-missing
+        env:
+          # CI uses dummy values; no real credentials in CI
+          AZURE_TENANT_ID: ci-tenant
+          AZURE_CLIENT_ID: ci-client
+          AZURE_CLIENT_SECRET: ci-secret
+          MAILBOX_ADDRESS: test@example.com
+          INITIAL_LOAD_SINCE: "2024-01-01"
+          SQL_SERVER: localhost
+          SQL_DATABASE: test_db
+          SQL_DRIVER: "ODBC Driver 18 for SQL Server"
