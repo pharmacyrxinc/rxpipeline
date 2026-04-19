@@ -18,17 +18,20 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
       - name: Install dependencies
         run: |
-          pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install ruff pytest pytest-cov
+          uv venv
+          uv pip install -r requirements.txt
+          uv pip install ruff pytest pytest-cov
 
       - name: Lint with ruff
-        run: ruff check .
+        run: uv run ruff check .
 
       - name: Run tests
-        run: pytest tests/ -v --cov=. --cov-report=term-missing
+        run: uv run pytest tests/ -v --cov=. --cov-report=term-missing
         env:
           # CI uses dummy values; no real credentials in CI
           AZURE_TENANT_ID: ci-tenant

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Prevent direct commits to main branch — use develop and open a PR.
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+if [ "$branch" = "main" ]; then
+  echo ""
+  echo "ERROR: Direct commits to 'main' are not allowed."
+  echo "  Switch to develop:  git checkout develop"
+  echo "  Then open a PR from develop → main."
+  echo ""
+  exit 1
+fi

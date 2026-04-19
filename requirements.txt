@@ -1,0 +1,9 @@
+pymupdf>=1.23.0
+msal>=1.25.0
+requests>=2.31.0
+pyodbc>=5.0.0
+pandas>=2.0.0
+python-dotenv>=1.0.0
+
+# Azure Functions deployment only
+# azure-functions>=1.17.0

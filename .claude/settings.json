@@ -4,8 +4,23 @@
       "Bash(python:*)",
       "Bash(pip:*)",
       "Bash(git:*)",
-      "Bash(schtasks:*)"
+      "Bash(schtasks:*)",
+      "Bash(uv:*)"
     ],
     "deny": []
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash c:/Projects/RxPipeline/.claude/hooks/post_response.sh",
+            "timeout": 120,
+            "statusMessage": "Running tests and committing to develop..."
+          }
+        ]
+      }
+    ]
   }
 }

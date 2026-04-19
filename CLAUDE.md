@@ -118,20 +118,57 @@ Use Windows Task Scheduler for on-prem/local machine (no Azure subscription requ
 schtasks /create /tn "PharmacyPipeline_Daily" /tr "C:\Python312\python.exe C:\Projects\RxPipeline\main.py --mode=incremental" /sc DAILY /st 19:00 /ru SYSTEM /rl HIGHEST /f
 ```
 
+## Branching Rules
+
+- **All code changes must be committed to `develop`** — never directly to `main`
+- **`main` is PR-only** — merges from `develop` via pull request only
+- Local git hooks in `.githooks/` enforce this on commit and push
+- GitHub branch protection rules enforce this server-side (see setup below)
+
+### First-time local setup (run once after cloning)
+```bash
+git config core.hooksPath .githooks
+```
+
+### GitHub Branch Protection (configure once in repo settings)
+Go to GitHub → Settings → Branches → Add rule for `main`:
+- [x] Require a pull request before merging
+- [x] Require approvals (1 minimum)
+- [x] Do not allow bypassing the above settings
+
+## Package Manager — uv (always use uv, never pip or pip3 directly)
+
+```bash
+# First-time setup
+uv venv
+uv pip install -r requirements.txt
+
+# Add a new package
+uv pip install <package>
+
+# Sync after pulling changes
+uv pip install -r requirements.txt
+
+# Run any python command inside the venv
+uv run python main.py --mode=incremental
+```
+
+Never use `pip`, `pip3`, or `python -m pip` — always `uv pip` or `uv run`.
+
 ## Development Commands
 
 ```bash
 # Verify DB connection
-python -c "from db.db_writer import test_connection; test_connection()"
+uv run python -c "from db.db_writer import test_connection; test_connection()"
 
 # Verify ODBC drivers available
-python -c "import pyodbc; print(pyodbc.drivers())"
+uv run python -c "import pyodbc; print(pyodbc.drivers())"
 
 # Run initial historical load
-python main.py --mode=initial
+uv run python main.py --mode=initial
 
 # Run incremental load
-python main.py --mode=incremental
+uv run python main.py --mode=incremental
 ```
 
 ## Dependencies
